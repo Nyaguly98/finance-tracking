@@ -3,15 +3,14 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
     "build": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
     "preview": "npm --prefix client run preview",
     "test:unit": "npm --prefix client run test:unit",
     "test:e2e": "npm --prefix client run test:e2e",
-    "type-check": "npm --prefix client run type-check",
+    "type-check": "npm --prefix client run type-check && npm --prefix server run type-check",
     "lint": "npm --prefix client run lint",
     "format": "npm --prefix client run format"
-  },
-  "dependencies": {
-    "express": "^5.2.1"
   }
 }

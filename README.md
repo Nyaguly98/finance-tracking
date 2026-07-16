@@ -1,5 +1,24 @@
 # haushaltsbuch
 
+## Backend
+
+Das Express-Backend liegt in `server` und verwendet TypeScript.
+Als Datenbankanbindung wird MongoDB mit Mongoose verwendet.
+
+```sh
+cd server
+npm install
+copy .env.example .env
+npm run dev
+```
+
+Die API läuft standardmäßig unter `http://localhost:3000`. Zum Prüfen steht
+`GET /api/health` bereit.
+
+In `server/.env` muss `MONGODB_URI` auf eine lokale MongoDB-Instanz oder einen
+MongoDB-Atlas-Cluster zeigen. Der Server startet erst, wenn die Verbindung zur
+Datenbank erfolgreich hergestellt wurde.
+
 This template should help get you started developing with Vue 3 in Vite.
 
 ## Recommended IDE Setup
