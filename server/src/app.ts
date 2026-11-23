@@ -1,3 +1,4 @@
+import { auth } from './auth.js'
 import cors from "cors";
 import express from "express";
 
@@ -14,3 +15,5 @@ app.use(express.json());
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
 });
+
+app.use('/api/auth', auth)

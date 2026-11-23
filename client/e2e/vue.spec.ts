@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
 
-// See here how to get started:
-// https://playwright.dev/docs/intro
-test('visits the app root url', async ({ page }) => {
+test('opening the dashboard without a session leads to login', async ({ page }) => {
+  await page.route('**/api/auth/session', route => route.fulfill({ status: 401 }))
   await page.goto('/')
-  await expect(page.locator('h1')).toHaveText('You did it!')
+  await expect(page).toHaveURL(/\/login-register$/)
+  await expect(page.getByRole('heading', { name: 'Schön, dich zu sehen' })).toBeVisible()
 })

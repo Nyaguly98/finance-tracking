@@ -19,6 +19,18 @@ In `server/.env` muss `MONGODB_URI` auf eine lokale MongoDB-Instanz oder einen
 MongoDB-Atlas-Cluster zeigen. Der Server startet erst, wenn die Verbindung zur
 Datenbank erfolgreich hergestellt wurde.
 
+### Offener Punkt für den Produktivstart
+
+Für die Bestätigungsmails noch einen SMTP-Anbieter auswählen, die Absenderdomain
+verifizieren und die SMTP-Zugangsdaten, `MAIL_FROM` und die öffentliche
+`CLIENT_ORIGIN` gemäß `server/.env.example` konfigurieren. Anschließend den
+Bestätigungslink mit einem echten Postfach testen.
+
+### Sitzungseinstellungen
+
+Nach 30 Minuten Inaktivität wird die Sitzung gesperrt. Eine persönliche Einstellung
+für die Inaktivitätssperre ist für die Kontoeinstellungen vorgesehen.
+
 This template should help get you started developing with Vue 3 in Vite.
 
 ## Recommended IDE Setup
