@@ -6,6 +6,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --font-sans: 'Inter', sans-serif;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --color-background: var(--background);
@@ -23,6 +27,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-error-foreground: var(--error-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -34,45 +39,42 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --panel-radius: 1.75rem;
+  --control-radius: 0.6875rem;
+  --background: #080315;
+  --foreground: #faf8ff;
+  --card: #170a30;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #9e43ff;
+  --primary-foreground: #fff;
+  --secondary: #25104b;
+  --secondary-foreground: var(--foreground);
+  --muted: #1a1030;
+  --muted-foreground: #aaa0bf;
+  --accent: #322053;
+  --accent-foreground: #c477ff;
+  --destructive: #b42a51;
+  --error-foreground: #ff9aaa;
+  --border: #ffffff24;
+  --input: #ffffff18;
+  --ring: #b65aff;
+  --field-background: #07021488;
+  --field-focus-shadow: 0 0 0 3px #9e43ff1f;
+  --page-gradient:
+    radial-gradient(circle at 85% 0, #291052 0, transparent 35%),
+    radial-gradient(circle at 0 100%, #102b68 0, transparent 32%);
+  --surface-gradient: linear-gradient(145deg, #25104bf7, #13082cfb);
+  --primary-gradient: linear-gradient(100deg, #a13cf2, #2e72da);
+  --primary-shadow: 0 14px 34px #642fd34d;
+  --primary-hover-shadow: 0 18px 38px #7038dd70;
+  --brand-gradient: linear-gradient(135deg, #c34cff, #2473ef);
+  --brand-shadow: 0 0 28px #9e43ff99;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+@utility bg-primary-gradient {
+  background-image: var(--primary-gradient);
 }
 
 @layer base {
@@ -80,10 +82,58 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
     margin: 0;
     min-width: 320px;
+  }
+
+  :where(a, button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .app-shell {
     min-height: 100vh;
-    font-family: 'Inter', sans-serif;
+    min-height: 100dvh;
+    background: var(--page-gradient), var(--background);
+  }
+
+  .page-container {
+    width: min(100% - 2 * clamp(1rem, 4vw, 2rem), 70rem);
+    margin-inline: auto;
+  }
+
+  .app-card {
+    border: 1px solid var(--border);
+    border-radius: var(--panel-radius);
+    background: var(--surface-gradient);
+    color: var(--card-foreground);
+  }
+
+  .brand-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 12px;
+    color: var(--primary-foreground);
+    background: var(--brand-gradient);
+    box-shadow: var(--brand-shadow);
+  }
+
+  .field-surface {
+    border: 1px solid var(--input);
+    border-radius: var(--control-radius);
+    color: var(--foreground);
+    background: var(--field-background);
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .field-surface:focus-within {
+    border-color: color-mix(in srgb, var(--ring) 80%, transparent);
+    box-shadow: var(--field-focus-shadow);
   }
 }

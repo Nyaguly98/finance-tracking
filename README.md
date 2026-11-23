@@ -1,5 +1,18 @@
 # haushaltsbuch
 
+## Designvorlage für neue Seiten
+
+Das Login gibt den Stil vor. Dunkle violette Flächen, violett-blaue Verläufe
+und die Schrift Inter sind zentral in `client/src/main.css` hinterlegt.
+Neue Seiten mit Navigation erhalten den Seitenrahmen und die Inhaltsbreite
+automatisch über `App.vue`. `Dashboard-Vue.vue` zeigt ein Beispiel.
+
+- Für Inhaltskarten `app-card` und für Formularfelder `field-surface` verwenden.
+- Für Aktionen die vorhandene `Button`-Komponente verwenden. Der Standard-Button
+  nutzt den Verlauf des Login-Buttons.
+- Für Texte und Flächen die Theme-Klassen wie `text-foreground`,
+  `text-muted-foreground` und `bg-card` verwenden.
+
 ## Backend
 
 Das Express-Backend liegt in `server` und verwendet TypeScript.

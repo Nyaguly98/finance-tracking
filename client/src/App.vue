@@ -64,11 +64,12 @@ watch(() => route.name === 'dashboard', (open, _, cleanup) => {
 
 <template>
   <div class="app-shell">
-    <NavbarVue v-if="showNavbar" />
-    <RouterView />
+    <template v-if="showNavbar">
+      <NavbarVue />
+      <main class="page-container py-8 sm:py-12">
+        <RouterView />
+      </main>
+    </template>
+    <RouterView v-else />
   </div>
 </template>
-
-<style scoped>
-.app-shell { min-height: 100vh; }
-</style>

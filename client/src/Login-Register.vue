@@ -78,11 +78,11 @@ async function submit() {
 
 <template>
   <main class="auth-page">
-    <section class="auth-card">
+    <section class="auth-card app-card">
       <aside class="art-panel">
         <img src="/4af1e9e1-7bb4-4a6b-a50f-1e2a303d7984.jpg" alt="Finanzgrafik im Weltraum" />
         <div class="shade"></div>
-        <div class="brand"><b>H</b><span>Haushaltsbuch</span></div>
+        <div class="brand"><b class="brand-mark" aria-hidden="true">H</b><span>Haushaltsbuch</span></div>
         <div class="art-copy">
           <small>DEINE FINANZEN. DEIN ÜBERBLICK.</small>
           <h1>Bring deine Finanzen auf Kurs.</h1>
@@ -91,9 +91,9 @@ async function submit() {
       </aside>
 
       <div class="form-panel">
-        <div class="mobile-brand"><b>H</b><span>Haushaltsbuch</span></div>
+        <div class="mobile-brand"><b class="brand-mark" aria-hidden="true">H</b><span>Haushaltsbuch</span></div>
         <div class="form-content" :class="{ 'login-mode': !registering }">
-          <template v-if="verification"><h2>E-Mail-Adresse bestätigen</h2><p>Aktiviere dein Haushaltsbuch-Konto.</p><button class="submit" type="button" :disabled="busy" @click="submit">Adresse bestätigen</button></template>
+          <template v-if="verification"><h2>E-Mail-Adresse bestätigen</h2><p>Aktiviere dein Haushaltsbuch-Konto.</p><button class="submit bg-primary-gradient" type="button" :disabled="busy" @click="submit">Adresse bestätigen</button></template>
           <template v-else><div v-if="!recovery" class="switch" aria-label="Formular auswählen">
             <button :class="{ active: !registering }" type="button" :disabled="busy" @click="switchMode('login')">Anmelden</button>
             <button :class="{ active: registering }" type="button" :disabled="busy" @click="switchMode('register')">Registrieren</button>
@@ -112,21 +112,21 @@ async function submit() {
           <form @submit.prevent="submit">
             <label v-if="registering">
               <span>Name</span>
-              <span class="input-box">
+              <span class="input-box field-surface">
                 <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /></svg>
                 <input v-model="name" maxlength="120" type="text" placeholder="Max Mustermann" autocomplete="name" required />
               </span>
             </label>
             <label v-if="!resetting">
               <span>E-Mail-Adresse</span>
-              <span class="input-box">
+              <span class="input-box field-surface">
                 <svg viewBox="0 0 24 24"><path d="m3 6 9 7 9-7M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2Z" /></svg>
                 <input v-model="email" maxlength="254" type="email" placeholder="name@beispiel.de" autocomplete="email" required />
               </span>
             </label>
             <label v-if="!forgot">
               <span>{{ resetting ? 'Neues Passwort' : 'Passwort' }}</span>
-              <span class="input-box">
+              <span class="input-box field-surface">
                 <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2M5 10h14v11H5V10Z" /></svg>
                 <input v-model="password" :type="showPassword ? 'text' : 'password'" :placeholder="newPassword ? 'Mindestens 15 Zeichen' : 'Dein Passwort'" :minlength="newPassword ? 15 : undefined" maxlength="512" :autocomplete="newPassword ? 'new-password' : 'current-password'" required />
                 <button class="show" type="button" @click="showPassword = !showPassword">{{ showPassword ? 'Verbergen' : 'Anzeigen' }}</button>
@@ -135,7 +135,7 @@ async function submit() {
 
             <label v-if="newPassword">
               <span>Passwort wiederholen</span>
-              <span class="input-box">
+              <span class="input-box field-surface">
                 <input ref="confirmationInput" v-model="confirmation" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" required />
               </span>
             </label>
@@ -146,7 +146,7 @@ async function submit() {
             </div>
             <label v-if="registering" class="check terms"><input type="checkbox" required /> <span>Ich akzeptiere die <a href="#">Nutzungsbedingungen</a> und den Datenschutz.</span></label>
 
-            <button class="submit flex items-center justify-center gap-2" type="submit" :disabled="busy">
+            <button class="submit bg-primary-gradient flex items-center justify-center gap-2" type="submit" :disabled="busy">
               {{ forgot ? 'Rücksetzlink anfordern' : resetting ? 'Passwort speichern' : registering ? 'Kostenlos registrieren' : 'Anmelden' }}
               <span v-if="registering">→</span>
             </button>
@@ -166,19 +166,18 @@ async function submit() {
 </template>
 
 <style scoped>
-.auth-page { --purple:#9e43ff; box-sizing:border-box; width:100%; height:100vh; height:100dvh; display:grid; place-items:center; padding:clamp(.75rem,3vh,2rem); overflow:hidden; color:#faf8ff; background:radial-gradient(circle at 85% 0,#291052 0,transparent 35%),radial-gradient(circle at 0 100%,#102b68 0,transparent 32%),#080315; }
-.auth-card { z-index:1; display:grid; grid-template-columns:1.05fr minmax(390px,.95fr); width:min(1080px,100%); height:min(680px,100%); min-height:0; overflow:hidden; border:1px solid #ffffff24; border-radius:28px; background:#170a30e8; box-shadow:0 35px 100px #0009; }
+.auth-page { box-sizing:border-box; width:100%; height:100vh; height:100dvh; display:grid; place-items:center; padding:clamp(.75rem,3vh,2rem); overflow:hidden; }
+.auth-card { z-index:1; display:grid; grid-template-columns:1.05fr minmax(390px,.95fr); width:min(1080px,100%); height:min(680px,100%); min-height:0; overflow:hidden; background:color-mix(in srgb, var(--card) 91%, transparent); box-shadow:0 35px 100px #0009; }
 .art-panel { position:relative; min-height:0; overflow:hidden; }
 .art-panel>img { width:100%; height:100%; object-fit:cover; object-position:center; }
 .shade { position:absolute; inset:0; background:linear-gradient(#10052b22 25%,#0b031cf0); }
 .brand,.mobile-brand { display:flex; align-items:center; gap:.7rem; font-weight:700; }
 .brand { position:absolute; top:2rem; left:2rem; }
-.brand b,.mobile-brand b { display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:12px; background:linear-gradient(135deg,#c34cff,#2473ef); box-shadow:0 0 28px #9e43ff99; }
 .art-copy { position:absolute; right:2.6rem; bottom:2.8rem; left:2.6rem; }
 small { color:#c36fff; font-size:.7rem; font-weight:800; letter-spacing:.15em; }
 .art-copy h1 { max-width:450px; margin:.7rem 0 1.2rem; font-size:clamp(2.4rem,4vw,3.8rem); line-height:.98; letter-spacing:-.055em; }
 .art-copy p { max-width:420px; margin:0; color:#c9c0dc; line-height:1.6; }
-.form-panel { display:flex; min-height:0; padding:clamp(1.25rem,4vh,2.5rem) clamp(1.5rem,5vw,4.5rem); overflow:hidden; background:linear-gradient(145deg,#25104bf7,#13082cfb); }
+.form-panel { display:flex; min-height:0; padding:clamp(1.25rem,4vh,2.5rem) clamp(1.5rem,5vw,4.5rem); overflow:hidden; background:var(--surface-gradient); }
 .mobile-brand { display:none; }
 .form-content { width:100%; max-width:410px; margin:auto; }
 .switch { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; margin-bottom:3rem; padding:.35rem; border:1px solid #ffffff17; border-radius:13px; background:#08021866; }
@@ -186,21 +185,20 @@ small { color:#c36fff; font-size:.7rem; font-weight:800; letter-spacing:.15em; }
 .switch button { padding:.72rem; border:0; border-radius:9px; color:#a99fc0; background:none; font-weight:700; cursor:pointer; }
 .switch button.active { color:#fff; background:linear-gradient(100deg,#9b42efcc,#306bdccc); box-shadow:0 8px 22px #4e259966; }
 header h2 { margin:.55rem 0 0; font-size:clamp(2rem,4vw,2.75rem); letter-spacing:-.045em; }
-header p { margin:.8rem 0 0; color:#aaa0bf; font-size:.9rem; line-height:1.55; }
+header p { margin:.8rem 0 0; color:var(--muted-foreground); font-size:.9rem; line-height:1.55; }
 form { display:grid; gap:1.1rem; margin-top:2rem; }
 form>label { display:grid; gap:.5rem; color:#ddd7e9; font-size:.76rem; font-weight:700; }
-.input-box { display:flex; align-items:center; min-height:3.25rem; padding:0 .95rem; border:1px solid #ffffff18; border-radius:11px; background:#07021488; transition:.2s; }
-.input-box:focus-within { border-color:#b65affcc; box-shadow:0 0 0 3px #9e43ff1f; }
+.input-box { display:flex; align-items:center; min-height:3.25rem; padding:0 .95rem; }
 .input-box svg { width:1.05rem; flex:none; fill:none; stroke:#8e83a7; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.input-box input { min-width:0; flex:1; padding:.9rem .75rem; border:0; outline:0; color:#fff; background:transparent; font-size:.85rem; }
+.input-box input { min-width:0; flex:1; padding:.9rem .75rem; border:0; outline:0; color:inherit; background:transparent; font-size:.85rem; }
 .input-box input::placeholder { color:#71677f; }
-.show,.link,.hint button { padding:0; border:0; color:#c477ff; background:none; font-size:.7rem; cursor:pointer; }
+.show,.link,.hint button { padding:0; border:0; color:var(--accent-foreground); background:none; font-size:.7rem; cursor:pointer; }
 .options { display:flex; align-items:center; justify-content:space-between; }
 .check { display:flex!important; grid-template-columns:auto 1fr; align-items:center; gap:.55rem; color:#a79db9!important; font-size:.73rem!important; font-weight:400!important; line-height:1.45; }
-.check input { width:.95rem; height:.95rem; accent-color:var(--purple); }
-.terms a { color:#c477ff; }
-.submit { min-height:3.35rem; margin-top:.2rem; border:0; border-radius:11px; color:#fff; background:linear-gradient(100deg,#a13cf2,#2e72da); box-shadow:0 14px 34px #642fd34d; font-weight:800; cursor:pointer; transition:.2s; }
-.submit:hover { transform:translateY(-2px); box-shadow:0 18px 38px #7038dd70; }
+.check input { width:.95rem; height:.95rem; accent-color:var(--primary); }
+.terms a { color:var(--accent-foreground); }
+.submit { min-height:3.35rem; margin-top:.2rem; border:0; border-radius:var(--control-radius); color:var(--primary-foreground); box-shadow:var(--primary-shadow); font-weight:800; cursor:pointer; transition:.2s; }
+.submit:hover { transform:translateY(-2px); box-shadow:var(--primary-hover-shadow); }
 .submit span { font-size:1.15rem; }
 .hint { margin:1.6rem 0 0; color:#9186a8; font-size:.77rem; text-align:center; }
 .hint button { margin-left:.3rem; font-weight:800; }
