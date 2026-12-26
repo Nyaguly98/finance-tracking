@@ -39,6 +39,21 @@ verifizieren und die SMTP-Zugangsdaten, `MAIL_FROM` und die öffentliche
 `CLIENT_ORIGIN` gemäß `server/.env.example` konfigurieren. Anschließend den
 Bestätigungslink mit einem echten Postfach testen.
 
+### Vor dem Deployment
+
+- **Rate-Limit hinter einem Reverse-Proxy:** Die Login-, Registrierungs- und
+  Rücksetz-Limits zählen pro IP-Adresse. Läuft der Server hinter einem Proxy
+  (Nginx, Load Balancer, Hosting-Plattform), in `server/src/app.ts`
+  `app.set('trust proxy', <Anzahl der Proxys>)` setzen. Sonst teilen sich alle
+  Nutzer die IP des Proxys und damit ein gemeinsames Limit (z. B. 15
+  Login-Versuche pro 15 Minuten für alle zusammen).
+
+### Später ergänzen
+
+- **Nutzungsbedingungen und Datenschutz:** Der Link im Registrierungsformular
+  (`client/src/Login-Register.vue`) zeigt noch auf `#`. Sobald die Texte
+  vorliegen, die Seiten anlegen und dort verlinken.
+
 ### Sitzungseinstellungen
 
 Nach 30 Minuten Inaktivität wird die Sitzung gesperrt. Eine persönliche Einstellung

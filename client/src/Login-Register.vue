@@ -40,6 +40,13 @@ function switchMode(nextMode: Mode) {
   showPassword.value = false
 }
 
+function unexpectedResponse(status: number) {
+  if (status === 403) return 'Die Anfrage wurde vom Server abgelehnt. Bitte öffne die Seite über die übliche Adresse und versuche es erneut.'
+  if (status === 429) return 'Zu viele Versuche. Bitte versuche es später erneut.'
+  if (status >= 500) return 'Der Server ist gerade nicht erreichbar. Bitte versuche es erneut.'
+  return 'Unerwartete Antwort vom Server. Bitte versuche es erneut.'
+}
+
 async function submit() {
   if (busy.value) return
   busy.value = true
@@ -59,7 +66,7 @@ async function submit() {
       await router.push('/')
       return
     }
-    const result = await response.json()
+    const result: { message?: string } | null = await response.json().catch(() => null)
     if (action === 'verify' && [200, 400, 409].includes(response.status)) verification.value = ''
     if (action === 'reset-password' && response.status === 410) switchMode('forgot-password')
     if (response.ok) {
@@ -67,7 +74,7 @@ async function submit() {
       password.value = ''
       confirmation.value = ''
     }
-    message.value = result.message
+    message.value = result?.message ?? unexpectedResponse(response.status)
   } catch {
     message.value = 'Der Server ist gerade nicht erreichbar. Bitte versuche es erneut.'
   } finally {
@@ -144,7 +151,7 @@ async function submit() {
               <label class="check"><input v-model="remember" type="checkbox" /> Angemeldet bleiben</label>
               <button class="link" type="button" :disabled="busy" @click="switchMode('forgot-password')">Passwort vergessen?</button>
             </div>
-            <label v-if="registering" class="check terms"><input type="checkbox" required /> <span>Ich akzeptiere die <a href="#">Nutzungsbedingungen</a> und den Datenschutz.</span></label>
+            <label v-if="registering" class="check terms"><input type="checkbox" required /> <span>Ich akzeptiere die <!-- TODO: Auf die echten Nutzungsbedingungen und die Datenschutzerklärung verlinken, sobald es sie gibt. --><a href="#">Nutzungsbedingungen</a> und den Datenschutz.</span></label>
 
             <button class="submit bg-primary-gradient flex items-center justify-center gap-2" type="submit" :disabled="busy">
               {{ forgot ? 'Rücksetzlink anfordern' : resetting ? 'Passwort speichern' : registering ? 'Kostenlos registrieren' : 'Anmelden' }}
@@ -177,7 +184,7 @@ async function submit() {
 small { color:#c36fff; font-size:.7rem; font-weight:800; letter-spacing:.15em; }
 .art-copy h1 { max-width:450px; margin:.7rem 0 1.2rem; font-size:clamp(2.4rem,4vw,3.8rem); line-height:.98; letter-spacing:-.055em; }
 .art-copy p { max-width:420px; margin:0; color:#c9c0dc; line-height:1.6; }
-.form-panel { display:flex; min-height:0; padding:clamp(1.25rem,4vh,2.5rem) clamp(1.5rem,5vw,4.5rem); overflow:hidden; background:var(--surface-gradient); }
+.form-panel { display:flex; min-height:0; padding:clamp(1rem,3vh,2.5rem) clamp(1.5rem,5vw,4.5rem); overflow:hidden; background:var(--surface-gradient); }
 .mobile-brand { display:none; }
 .form-content { width:100%; max-width:410px; margin:auto; }
 .switch { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; margin-bottom:3rem; padding:.35rem; border:1px solid #ffffff17; border-radius:13px; background:#08021866; }
@@ -204,7 +211,7 @@ form>label { display:grid; gap:.5rem; color:#ddd7e9; font-size:.76rem; font-weig
 .hint button { margin-left:.3rem; font-weight:800; }
 @media(max-width:850px){.auth-page{padding:clamp(0px,2vh,1rem)}.auth-card{height:100%;grid-template-columns:1fr}.art-panel{display:none}.form-panel{height:100%;padding:clamp(1rem,3vh,2rem) clamp(1.25rem,7vw,3rem)}.mobile-brand{display:flex;position:absolute}.form-content{padding-top:clamp(3.5rem,9vh,4.5rem)}.switch{margin-bottom:clamp(1.2rem,4vh,2.3rem)}}
 @media(max-width:480px){.auth-page{padding:0}.auth-card{height:100%;border:0;border-radius:0}.form-panel{height:100%}.options{gap:1rem}}
-@media(max-height:1000px){.switch{margin-bottom:1.25rem}.heading-block{margin:0}header h2{font-size:1.8rem}header p{margin-top:.45rem}.form-content{max-width:390px}form{gap:.72rem;margin-top:1rem}.input-box{min-height:2.75rem}.input-box input{padding:.67rem .7rem}.submit{min-height:2.85rem}.hint{margin-top:.8rem}.art-copy{bottom:1.6rem}.art-copy h1{font-size:2.7rem;margin-bottom:.75rem}}
+@media(max-height:1000px){.switch{margin-bottom:1.25rem}header h2{font-size:1.8rem}header p{margin-top:.45rem}.form-content{max-width:390px}form{gap:.72rem;margin-top:1rem}.input-box{min-height:2.75rem}.input-box input{padding:.67rem .7rem}.submit{min-height:2.85rem}.hint{margin-top:.8rem}.art-copy{bottom:1.6rem}.art-copy h1{font-size:2.7rem;margin-bottom:.75rem}}
 @media(max-height:620px){.mobile-brand{display:none}.form-content{padding-top:0}.switch{margin-bottom:.7rem;padding:.25rem}.switch button{padding:.48rem}header small{display:none}header h2{font-size:1.45rem}header p{margin-top:.25rem;font-size:.78rem}form{gap:.45rem;margin-top:.65rem}form>label{gap:.25rem}.input-box{min-height:2.35rem}.input-box input{padding:.48rem .65rem}.submit{min-height:2.45rem}.hint{margin-top:.45rem}.art-copy p{display:none}.art-copy h1{font-size:2.15rem}}
 @media (min-width: 851px) {
   .auth-card:has(.terms) { height: min(820px, 100%); }

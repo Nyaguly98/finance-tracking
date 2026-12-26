@@ -17,14 +17,21 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach(async (to) => {
-  if (to.name !== 'dashboard') return
+async function hasSession() {
   try {
-    if ((await fetch('/api/auth/session')).status === 204) return
+    return (await fetch('/api/auth/session')).status === 204
   } catch {
     // A session must be confirmed before opening the dashboard.
+    return false
   }
-  return { name: 'auth' }
+}
+
+router.beforeEach(async (to, from) => {
+  if (to.name === 'dashboard') return (await hasSession()) || { name: 'auth' }
+  if (to.name !== 'auth') return
+  // Links from account emails and in-page navigation stay on the auth page.
+  if (from.name === 'auth' || /(?:^#|&)(?:verify|reset)=/.test(to.hash)) return
+  if (await hasSession()) return { name: 'dashboard' }
 })
 
 export default router

@@ -132,3 +132,25 @@ test('requests a reset and confirms a matching new password', async ({ page }) =
   await expect(page.getByRole('status')).toHaveText('Passwort geändert.')
   await expect(page.getByRole('heading', { name: 'Schön, dich zu sehen' })).toBeVisible()
 })
+
+test('shows a clear message when the server rejects the request', async ({ page }) => {
+  await page.route('**/api/auth/login', route => route.fulfill({ status: 403, body: 'Forbidden' }))
+  await page.goto('/login')
+  await page.getByLabel('E-Mail-Adresse').fill('alex@example.org')
+  await page.getByPlaceholder('Dein Passwort').fill('irgendein Passwort')
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).last().click()
+  await expect(page.getByRole('status')).toContainText('vom Server abgelehnt')
+})
+
+test('signed-in users opening the login go to the dashboard', async ({ page }) => {
+  await page.route('**/api/auth/session', route => route.fulfill({ status: 204 }))
+  await page.goto('/login')
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('email links stay on the auth page even with a session', async ({ page }) => {
+  await page.route('**/api/auth/session', route => route.fulfill({ status: 204 }))
+  await page.goto('/login-register#reset=' + 'c'.repeat(64))
+  await expect(page.getByRole('heading', { name: 'Neues Passwort festlegen' })).toBeVisible()
+  await expect(page).toHaveURL(/\/login-register$/)
+})
