@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { Router, type CookieOptions, type Request } from 'express'
+import { Router, type CookieOptions, type NextFunction, type Request, type Response } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import mongoose from 'mongoose'
 import { SignJWT, jwtVerify, errors as joseErrors } from 'jose'
@@ -208,20 +208,44 @@ auth.post('/login', limit(15), async (req, res) => {
   await Session.create({ account: account._id, passwordVersion: account.passwordVersion, digest: digest(token), activeUntil: new Date(Date.now() + idleTimeout), expiresAt: new Date(expires * 1000) })
   res.cookie('hb_session', token, { ...cookieOptions(), ...(remember === true && { maxAge: ttl }) }).sendStatus(204)
 })
-async function checkActivity(req: Request, res: import('express').Response) {
+async function activeSession(req: Request, extend: boolean) {
   const session = await sessionFilter(req)
-  if (!session) return res.sendStatus(401)
+  if (!session) return null
   const now = new Date()
   const filter = { ...session, activeUntil: { $gt: now } }
-  const record = req.method === 'POST'
+  const record = extend
     ? await Session.findOneAndUpdate(filter, { $max: { activeUntil: new Date(now.getTime() + idleTimeout) } }, { returnDocument: 'after' })
     : await Session.findOne(filter)
-  if (!record) return res.sendStatus(401)
+  if (!record) return null
   // Accounts and sessions created before password resets have version zero.
   const owner = await Account.findById(record.account).select('passwordVersion').lean()
-  if (!owner || (owner.passwordVersion ?? 0) !== (record.passwordVersion ?? 0)) return res.sendStatus(401)
+  if (!owner || (owner.passwordVersion ?? 0) !== (record.passwordVersion ?? 0)) return null
+  return record
+}
+async function checkActivity(req: Request, res: Response) {
+  const record = await activeSession(req, req.method === 'POST')
+  if (!record) return res.sendStatus(401)
   const remaining = Math.min(record.activeUntil.getTime(), record.expiresAt.getTime()) - Date.now()
   res.set('X-Session-Remaining-Ms', String(Math.max(0, remaining))).sendStatus(204)
+}
+/** Rejects requests without a valid session and stores the account id in `res.locals.accountId`. */
+export async function requireSession(req: Request, res: Response, next: NextFunction) {
+  try {
+    const record = await activeSession(req, false)
+    if (!record) return res.sendStatus(401)
+    res.locals.accountId = record.account
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+/** Rejects state-changing requests that are not JSON from the app's own origin. */
+export function requireSameOrigin(req: Request, res: Response, next: NextFunction) {
+  if (req.method !== 'GET' && req.method !== 'HEAD' &&
+      ((req.method !== 'DELETE' && !req.is('application/json')) || (req.headers.origin && req.headers.origin !== origin()))) {
+    return res.sendStatus(403)
+  }
+  next()
 }
 auth.get('/session', checkActivity)
 auth.post('/activity', checkActivity)
@@ -230,7 +254,7 @@ auth.post('/logout', async (req, res) => {
   if (session) await Session.deleteOne(session)
   res.clearCookie('hb_session', cookieOptions()).sendStatus(204)
 })
-auth.use((error: unknown, _req: Request, res: import('express').Response, _next: import('express').NextFunction) => {
+auth.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Auth-Anfrage fehlgeschlagen', error instanceof Error ? error.name : 'Error')
   res.status(503).json({ message: 'Der Dienst ist vorübergehend nicht verfügbar.' })
 })

@@ -1,4 +1,5 @@
 import { initializeAuth } from './auth.js'
+import { initializeEncryption } from './encryption.js'
 import 'dotenv/config'
 
 import { app } from './app.js'
@@ -7,6 +8,7 @@ import { connectToDatabase, disconnectFromDatabase } from './config/database.js'
 const port = Number(process.env.PORT) || 3000
 
 async function startServer(): Promise<void> {
+  initializeEncryption()
   await connectToDatabase()
   await initializeAuth()
 
