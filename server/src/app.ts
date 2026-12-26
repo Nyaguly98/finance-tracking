@@ -1,4 +1,5 @@
 import { auth } from './auth.js'
+import { transactions } from './transactions.js'
 import cors from "cors";
 import express from "express";
 
@@ -18,3 +19,4 @@ app.get("/api/health", (_request, response) => {
 });
 
 app.use('/api/auth', auth)
+app.use('/api/transactions', transactions)

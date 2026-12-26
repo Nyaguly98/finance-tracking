@@ -48,6 +48,31 @@ Bestätigungslink mit einem echten Postfach testen.
   Nutzer die IP des Proxys und damit ein gemeinsames Limit (z. B. 15
   Login-Versuche pro 15 Minuten für alle zusammen).
 
+### Verschlüsselung der Einträge
+
+Name, Betrag, Gesamtsumme und Notiz von Einnahmen und Ausgaben werden im Server
+mit AES-256-GCM verschlüsselt, bevor sie in MongoDB landen
+(`server/src/encryption.ts`). Art, Intervall, Kategorie und Datum bleiben lesbar,
+weil die Datenbank danach sortiert und filtert. Jeder verschlüsselte Wert ist an
+Konto und Feld gebunden und lässt sich nicht in ein anderes Konto kopieren.
+
+- **Schlüssel:** `DATA_ENCRYPTION_KEYS` in `server/.env` (Format und Befehl zum
+  Erzeugen siehe `server/.env.example`). Ohne gültigen Schlüssel startet der
+  Server nicht.
+- **Sichern:** Geht der Schlüssel verloren, sind alle Einträge unwiderruflich
+  unlesbar. Den Schlüssel getrennt von den Datenbank-Backups aufbewahren, z. B.
+  in einem Passwortmanager oder Secret-Manager des Hostings.
+- **Rotieren:** Neuen Schlüssel mit neuer ID vorne anstellen, z. B.
+  `2:<neu>,1:<alt>`. Neue Werte nutzen Schlüssel 2, alte bleiben lesbar. Den alten
+  Schlüssel erst entfernen, wenn alle Einträge neu verschlüsselt sind (dafür gibt
+  es noch kein Skript).
+- **Kommunikation:** Gegenüber Nutzern von „verschlüsselt gespeichert“ sprechen,
+  nicht von Ende-zu-Ende-Verschlüsselung. Der Server kann die Daten mit dem
+  Schlüssel lesen.
+- **Vor dem Deployment:** Zusätzlich die Festplattenverschlüsselung des
+  Datenbank-Hostings aktivieren (bei MongoDB Atlas Standard) und die Verbindung zur
+  Datenbank per TLS absichern.
+
 ### Später ergänzen
 
 - **Nutzungsbedingungen und Datenschutz:** Der Link im Registrierungsformular
